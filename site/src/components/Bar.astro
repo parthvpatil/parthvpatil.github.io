@@ -1,0 +1,24 @@
+---
+// Fixed top bar: name, plus the small switch between the AI-built site and the classic one.
+import { site } from '../data/site';
+interface Props { current?: 'ai' | 'none' }
+const { current = 'none' } = Astro.props;
+---
+<header class="bar wrap">
+    <a class="bar__name" href="/">Parth Vinod Patil</a>
+    <nav class="switch" aria-label="Site version">
+      <a class:list={[{ 'is-on': current === 'ai' }]} href="/" aria-current={current === 'ai' ? 'page' : undefined}>Here's what AI can do</a>
+      <a href={site.classic}>Here's what I can do</a>
+    </nav>
+  </header>
+<style>
+.bar { position: fixed; top: 0; inset-inline: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding-block: 14px;
+    background: linear-gradient(to bottom, rgba(13,16,20,.8), transparent); }
+  @media (max-width: 860px) { .bar { background: rgba(13,16,20,.72); backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2); } }
+.bar__name { font-weight: 500; text-decoration: none; letter-spacing: -0.01em; }
+.switch { display: flex; gap: 2px; padding: 3px; border: 1px solid rgba(255,255,255,.12); border-radius: 999px; backdrop-filter: blur(10px); background: rgba(13,16,20,.4); }
+.switch a { font: 500 12px/1 var(--sans); padding: 7px 12px; border-radius: 999px; text-decoration: none; color: var(--muted); transition: color 160ms var(--ease-out), background 160ms var(--ease-out); white-space: nowrap; }
+.switch a:hover { color: var(--ink); }
+.switch a.is-on { background: var(--ink); color: #0b0d10; }
+  @media (max-width: 560px) { .bar__name { display: none; } .bar { justify-content: center; } }
+</style>

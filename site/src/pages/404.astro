@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Bar from '../components/Bar.astro';
+---
+<Base title="Not found">
+  <script is:inline>
+    // Old URLs (/project/vahan, /cv, resume PDFs) now live under /classic/. Forward them once.
+    (function () {
+      var p = location.pathname;
+      if (!/^\/(classic|work)(\/|$)/.test(p) && p !== '/') location.replace('/classic' + p + location.search + location.hash);
+    })();
+  </script>
+  <Bar />
+  <main id="main" class="nf wrap">
+    <h1>This part failed inspection.</h1>
+    <p class="muted">Nothing lives at this address. It may be on the classic site.</p>
+    <p class="actions"><a class="btn btn--pass" href="/">Back to the start</a> <a class="btn" href="/classic/">Open the classic site</a></p>
+  </main>
+</Base>
+<style>
+  .nf { min-height: 100svh; display: grid; align-content: center; gap: 1.5rem; }
+  h1 { font-size: var(--t-xl); max-width: 14ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: .8rem; }
+</style>

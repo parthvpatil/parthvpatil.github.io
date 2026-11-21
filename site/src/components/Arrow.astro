@@ -1,0 +1,9 @@
+---
+// One authored arrow icon (1.5px stroke) used for every link affordance.
+interface Props { dir?: 'right' | 'up-right' | 'down' }
+const { dir = 'right' } = Astro.props;
+const rot = { right: 0, 'up-right': -45, down: 90 }[dir];
+---
+<svg class="arrow" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style={`transform: rotate(${rot}deg)`}>
+  <path d="M1.5 6h8.5M6.5 2.5 10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

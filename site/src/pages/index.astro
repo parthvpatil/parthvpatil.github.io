@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import Bar from '../components/Bar.astro';
+import { site, projects, pages, openSource, papers } from '../data/site';
+const hudDigits: Record<string, number[]> = { auv: [2, 0], dog: [2, 0], vahan: [0, 0], vulcan: [1, 0] };
+const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
+---
+<Base>
+  <canvas id="world" aria-hidden="true"></canvas>
+  <div hidden aria-hidden="true">
+    <img id="m-podium" src="/media/defense-podium.webp" alt="" />
+    <img id="m-icse" src="/media/icse-2025.webp" alt="" />
+    <img id="m-banner" src="/media/teaching-banner.webp" alt="" />
+  </div>
+  <div class="veil" aria-hidden="true"></div>
+  <Bar current="ai" />
+
+  <main id="main">
+    <section class="bay bay--hero" data-bay="0" aria-labelledby="hero-title">
+      <div class="hero wrap">
+        <h1 id="hero-title">Parth<br />Vinod Patil</h1>
+        <p class="hero__lede">Robotics engineer at Amazon Robotics. I build the test systems that check robots before they leave the factory. Before that I built the robots: underwater, four-legged, and in warehouse swarms.</p>
+        <p class="hero__cue muted">Scroll to run the tests <Arrow dir="down" /></p>
+      </div>
+    </section>
+
+    {pages.map((ids, pi) => (
+      <section class="bay bay--pair" data-bay={pi + 1} aria-label={`Projects ${pi * 2 + 1} and ${pi * 2 + 2}`}>
+        <div class="pair wrap">
+          {ids.map((id, side) => { const p = byId[id]; const ext = !p.href.startsWith('/'); return (
+            <article class={`chapter chapter--${side ? 'right' : 'left'}`} data-chapter={p.scene} data-href={p.href} aria-labelledby={`${p.id}-t`}>
+              <h2 id={`${p.id}-t`}>{p.title}</h2>
+              <p class="chapter__short">{p.short}</p>
+              <div class="readout mono">
+                <span class="pass">{p.tr}</span>
+                {p.hud.map((h, i) => (<span><em class="muted">{h.label}</em> <span data-hud data-digits={hudDigits[p.scene][i]}>0</span> {h.unit}</span>))}
+                <span class="verdict" data-verdict data-state="idle"><b class="v-idle">Waiting</b><b class="v-run">Running</b><b class="v-pass">Pass</b></span>
+              </div>
+              <div class="chapter__bar"><span data-hud-bar></span></div>
+              <a class="link" href={p.href} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined}>{ext ? <>Amazon's announcement<Arrow dir="up-right" /></> : <>Open case study<Arrow /></>}</a>
+            </article>
+          ); })}
+        </div>
+      </section>
+    ))}
+
+    <section class="bay bay--end" data-bay="3" aria-labelledby="papers-t">
+      <div class="end wrap">
+        <div class="end__col">
+          <h2 id="papers-t">Papers</h2>
+          <ol class="list">
+            {papers.map((p) => <li><a href={p.href} target="_blank" rel="noopener"><span>{p.title}</span><span class="muted small">{p.venue}</span></a></li>)}
+          </ol>
+          <h2 class="end__h2">Open source</h2>
+          <ol class="list">
+            {openSource.map((o) => <li><a href={o.href}><span>{o.name}<Arrow dir="up-right" /></span><span class="muted small">{o.note}</span></a></li>)}
+          </ol>
+          <p class="small muted colophon">Built by Kiro, an AI agent, from Parth's direction. <a href={site.github}>GitHub</a> · <a href={site.linkedin}>LinkedIn</a> · <a href={`mailto:${site.email}`}>{site.email}</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import '../scripts/page';
+</script>
+
+<style>
+  :global(html) { background: #0d1014; scroll-snap-type: y mandatory; }
+  :global(body) { background: transparent; }
+  #world { position: fixed; inset: 0; width: 100%; height: 100svh; z-index: -2; display: block; }
+  .veil { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(130% 95% at 50% 40%, transparent 60%, rgba(5,7,9,.7) 100%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E"); }
+
+  .bay { height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; position: relative; }
+  .bay > * { opacity: 0; translate: 0 14px; transition: opacity 400ms var(--ease-out) 350ms, translate 400ms var(--ease-out) 350ms; }
+  .bay.is-active > * { opacity: 1; translate: 0 0; }
+
+  .hero { height: 100%; display: grid; align-content: center; max-width: 44rem; padding-top: 6vh; }
+  .hero h1 { font-size: clamp(3.2rem, 8.5vw, 7.5rem); text-shadow: 0 2px 30px rgba(8,10,12,.6); }
+  .hero__lede { font-size: var(--t-l); line-height: 1.3; max-width: 30ch; margin: 1.4rem 0 1.8rem; text-shadow: 0 1px 16px rgba(8,10,12,.9); }
+  .hero__cue { font-size: .9rem; }
+
+  .pair { height: 100%; display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 6vw; padding-bottom: 6vh; }
+  .chapter { position: relative; display: grid; gap: .55rem; max-width: 430px; text-shadow: 0 1px 18px rgba(8,10,12,.9); }
+  .chapter::before { content: ''; position: absolute; inset: -35% -25%; z-index: -1; background: radial-gradient(closest-side, rgba(10,12,15,.7), transparent); filter: blur(12px); pointer-events: none; }
+  .chapter--right { justify-self: end; text-align: right; }
+  .chapter--right .readout { justify-content: flex-end; } .chapter--right .chapter__bar span { transform-origin: right; } .chapter--right .link { justify-self: end; }
+  .chapter h2 { font-size: clamp(1.7rem, 2.9vw, 2.7rem); }
+  .chapter__short { color: #c7cbd1; margin: 0; font-size: .95rem; }
+  .readout { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-variant-numeric: tabular-nums; }
+  .readout em { font-style: normal; }
+  .chapter__bar { height: 1px; background: rgba(255,255,255,.12); } .chapter__bar span { display: block; height: 100%; background: var(--pass); transform-origin: left; transform: scaleX(0); }
+  .pass { color: var(--pass); }
+  .verdict b { display: none; font-weight: 500; } .verdict[data-state=idle] .v-idle, .verdict[data-state=run] .v-run { display: inline; color: var(--warn); } .verdict[data-state=pass] .v-pass { display: inline; color: var(--pass); }
+  .link { text-decoration: none; color: var(--ink); font-weight: 500; font-size: .95rem; width: fit-content; transition: color 160ms var(--ease-out); } .link:hover { color: var(--pass); }
+  .small { font-size: .85rem; }
+
+  .end { height: 100%; display: grid; grid-template-columns: 1fr minmax(320px, 34rem); align-items: center; }
+  .end__col { position: relative; grid-column: 2; display: grid; gap: .9rem; padding: 2rem 0; text-shadow: 0 1px 14px rgba(8,10,12,.95); }
+  .end__col::before { content: ''; position: absolute; inset: -12% -18%; z-index: -1; background: radial-gradient(closest-side, rgba(12,15,19,.82), rgba(12,15,19,.5) 60%, transparent); filter: blur(16px); pointer-events: none; }
+  .hero { position: relative; } .hero::before { content: ''; position: absolute; inset: 10% -30% 10% -20%; z-index: -1; background: radial-gradient(closest-side, rgba(12,15,19,.7), transparent); filter: blur(16px); pointer-events: none; }
+  .end h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); } .end__h2 { margin-top: 1.4rem; }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list a { display: grid; gap: .2rem; padding: .8rem 0; border-top: 1px solid var(--line); text-decoration: none; transition: color 160ms var(--ease-out); }
+  .list a:hover { color: var(--pass); }
+  .colophon { margin-top: 1.4rem; }
+
+  @media (max-width: 860px) {
+    .hero { align-content: end; padding-bottom: 10vh; } .hero h1 { font-size: 3.4rem; } .hero__lede { font-size: 1.1rem; }
+    .pair { grid-template-columns: 1fr; grid-template-areas: 'c'; padding-bottom: 5vh; }
+    .chapter { grid-area: c; transition: opacity 200ms var(--ease-out) 140ms, translate 200ms var(--ease-out) 140ms; }
+    .chapter--right { justify-self: start; text-align: left; } .chapter--right .readout { justify-content: flex-start; } .chapter--right .link { justify-self: start; }
+    .bay[data-half='0'] .chapter--right, .bay[data-half='1'] .chapter--left { opacity: 0; translate: 0 12px; pointer-events: none; transition-duration: 120ms; transition-delay: 0ms; }
+    .end { grid-template-columns: 1fr; align-items: end; } .end__col { grid-column: 1; background: linear-gradient(to top, rgba(13,16,20,.92) 70%, transparent); padding: 3rem 0 2rem; }
+    .end__col .list a .muted { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bay > * { transition: none; } }
+</style>

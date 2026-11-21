@@ -1,0 +1,66 @@
+# Builds both sites into one Pages artifact:
+#   /          Astro site (site/)          "Here's what AI can do"
+#   /classic/  original Jekyll site (root) "Here's what I can do"
+# Requires: repo Settings > Pages > Source = "GitHub Actions".
+name: Deploy Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '2.7'
+          bundler-cache: true
+
+      - name: Build classic (Jekyll)
+        run: bundle exec jekyll build --baseurl /classic -d _classic
+        env:
+          JEKYLL_ENV: production
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Build new site (Astro)
+        working-directory: site
+        run: |
+          npm ci
+          npm run build
+
+      - name: Merge
+        run: |
+          mv _classic site/dist/classic
+          node site/scripts/rebase-classic.mjs site/dist/classic
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
