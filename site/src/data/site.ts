@@ -72,7 +72,16 @@ export const papers = [
   { venue: "ICSE 2025 \u00b7 NIER", year: "2025", title: "A Unit Proofing Framework for Code-level Verification: A Research Agenda", authors: "P. C. Amusuo, P. V. Patil, O. Cochell, T. Le Lievre, J. C. Davis", href: "https://arxiv.org/abs/2410.14818" },
   { venue: "ICSE 2025 \u00b7 NIER", year: "2025", title: "Recommending Pre-Trained Models for IoT Devices", authors: "P. V. Patil, W. Jiang, H. Peng, D. Lugo, K. G. Kalu, et al.", href: "https://scholar.google.com/scholar?q=%22Recommending+Pre-Trained+Models+for+IoT+Devices%22" },
   { venue: "Purdue MS thesis \u00b7 2025", year: "2025", title: "Cross-Select: A Transformer Framework for Pre-trained Model Recommendation", authors: "P. V. Patil", href: "https://scholar.google.com/scholar?q=%22CROSS-SELECT:+A+Transformer+Framework+for+Pre-trained+Model+Recommendation%22" },
-  { venue: "arXiv \u00b7 2024", year: "2024", title: "Reimplementation of Learning to Reweight Examples for Robust Deep Learning", authors: "P. Patil, B. Boardley, J. Gardner, E. Loiselle, D. Parthipan", href: "https://arxiv.org/abs/2405.06859" },
+];
+
+/** Machine learning work shown next to the robots on the home page. */
+export const ml = [
+  { k: 'Reinforcement learning', t: 'A quadruped that walks, then reaches', d: 'Trot and manipulation policies for a Unitree B1, trained in Isaac Gym with thousands of robots in parallel.', href: '/work/legged/' },
+  { k: 'Model recommendation \u00b7 MS thesis', t: 'Cross-Select', d: 'A transformer framework that recommends which pre-trained model to start from, plus an ICSE 2025 paper on picking models for IoT devices.', href: 'https://scholar.google.com/scholar?q=%22CROSS-SELECT:+A+Transformer+Framework+for+Pre-trained+Model+Recommendation%22' },
+  { k: 'LLM fine-tuning \u00b7 ongoing research', t: 'MOCO-FT', d: 'Fine-tuning LLMs to optimise C++ for runtime or memory on request, with SFT and on-policy preference training on verified, measured programs.', href: '' },
+  { k: 'LLM agents', t: 'Multi-agent software optimization', d: 'LLM agents that reason about a whole software system, not one function, to find performance wins.', href: 'https://arxiv.org/abs/2603.14703' },
+  { k: 'Few-shot video', t: 'Anomalous activity detection', d: 'Flags abnormal events in CCTV video and adapts to a new camera scene from only a few frames.', href: '/work/anomaly/' },
+  { k: 'Explainability', t: 'Grad-CAM on satellite images', d: 'Shows which parts of a multi-class satellite image drive a CNN prediction.', href: '/work/gradcam/' },
 ];
 
 /** Posters and team technical design reports. */

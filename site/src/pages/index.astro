@@ -4,7 +4,7 @@
 // as a 2D cutout that floats, is scanned into a live 3D model, and then runs its test on a real rig:
 // the B1 clears obstacle blocks, Matsya dives into a tank and swims through a gate, Vahan picks up a
 // rack and carries it to the drop zone, and the Vulcan-style arm stows three items into a fabric pod.
-import { site, projects, papers, reports, amazon, openSource } from '../data/site';
+import { site, projects, papers, reports, amazon, openSource, ml } from '../data/site';
 import { work } from '../data/work';
 import { writing } from '../data/writing';
 const p = Object.fromEntries(projects.map((x) => [x.id, x]));
@@ -37,7 +37,7 @@ const vigs = [
 ];
 // feature section id -> project page slug
 const slugOf: Record<string, string> = { matsya: 'auv', b1: 'legged', vahan: 'vahan', vulcan: 'vulcan' };
-const more = work.filter((w) => !w.featured);
+const more = work.filter((w) => !w.featured && !['anomaly', 'gradcam'].includes(w.slug));
 const units = [
   { id: 'matsya', tr: 'TR-01', name: 'Matsya', kind: 'AUV', img: '/studio/matsya-hd.webp', w: 1800, h: 1017 },
   { id: 'b1', tr: 'TR-02', name: 'Unitree B1', kind: 'Quadruped', img: '/studio/b1.webp', w: 1600, h: 1136 },
@@ -96,7 +96,7 @@ const units = [
         <img class="hero-real" src="/studio/lecture-2400.webp" srcset="/studio/lecture-1400.webp 1400w, /studio/lecture-2400.webp 2400w" sizes="100vw" width="2400" height="1197"
           alt="Parth teaching a full lecture hall at IIT Bombay" decoding="async" />
         <span class="halo-ring" aria-hidden="true"></span>
-        <figcaption class="mono"><span class="rec" aria-hidden="true"></span>Teaching at IIT Bombay · hover to see the real photo</figcaption>
+        <figcaption class="mono"><span class="rec" aria-hidden="true"></span><span>Teaching at IIT Bombay · <span class="cap-hover">hover</span><span class="cap-touch">tap</span> to see the real photo</span></figcaption>
       </figure>
     </section>
 
@@ -142,6 +142,17 @@ const units = [
         </div>
       </section>
     ))}
+
+    <section class="ml" id="ml">
+      <p class="kicker mono">Machine learning</p>
+      <h2 class="section-head">And the models <em>behind them.</em></h2>
+      <p class="intro-copy">Learned policies, model recommendation, LLM fine-tuning and vision, from coursework to my Purdue MS.</p>
+      <div class="ml-grid">
+        {ml.map((x) => x.href
+          ? <a class="oss-card ml-card" href={x.href}><span class="oss-k mono">{x.k}</span><span class="oss-n">{x.t}</span><span class="oss-d">{x.d}</span><span class="ml-go mono">Read more <Fragment set:html={chev} /></span></a>
+          : <div class="oss-card ml-card"><span class="oss-k mono">{x.k}</span><span class="oss-n">{x.t}</span><span class="oss-d">{x.d}</span><span class="ml-go mono">Paper in progress</span></div>)}
+      </div>
+    </section>
 
     <section class="now" id="amazon">
       <p class="kicker mono">Amazon Robotics · Manufacturing test</p>
@@ -379,6 +390,17 @@ em { font-style: normal; color: var(--hot-ink); }
 /* Name hero */
 .hero .hello.name { font-size: clamp(56px, 7.6vw, 128px); letter-spacing: -0.03em; line-height: .98; white-space: nowrap; }
 .hero-copy { max-width: 980px; }
+@media (max-width: 734px) {
+  .hero-top { grid-template-columns: minmax(0, 1fr); }
+  .hero-copy { min-width: 0; }
+  .hero .hello.name { font-size: clamp(40px, 12.5vw, 64px); white-space: normal; text-wrap: balance; }
+  .hero-sub { font-size: 16px; line-height: 1.4; }
+  .ctas { flex-wrap: wrap; gap: 12px 20px; }
+  .ctas .more { font-size: 15px; }
+}
+html, body { overflow-x: clip; }
+.cap-touch { display: none; }
+@media (hover: none) { .cap-hover { display: none; } .cap-touch { display: inline; } }
 .vig-read, .hud { display: none !important; }
 .case-link { margin: 2.4vh 0 0; }
 .pill-ghost { background: #fff; color: var(--ink) !important; border: 1px solid var(--ink); padding: 9px 18px; font-size: 15px; }
@@ -407,7 +429,7 @@ em { font-style: normal; color: var(--hot-ink); }
 .oss-k { font-size: 10px; color: var(--grey); text-transform: uppercase; } .oss-n { font: 600 19px/1.2 var(--display); } .oss-d { font-size: 14px; color: var(--grey); }
 @media (max-width: 1100px) { .sheets { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 680px; } }
 @media (max-width: 900px) { .oss { grid-template-columns: 1fr; max-width: 420px; } }
-@media (max-width: 560px) { .sheets { grid-template-columns: 1fr; max-width: 340px; } }
+@media (max-width: 560px) { .sheets { grid-template-columns: 1fr; width: 100%; max-width: 400px; padding: 0 30px; box-sizing: border-box; } }
 .reports { list-style: none; max-width: 1100px; margin: 44px auto 0; padding: 0 22px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
 .reports li { border-top: 1px solid var(--line); }
 .reports a { display: grid; gap: 2px; padding: 10px 0; text-decoration: none !important; }
@@ -431,6 +453,15 @@ em { font-style: normal; color: var(--hot-ink); }
 @media (max-width: 900px) { .shelves { grid-template-columns: 1fr; } }
 
 /* Earlier projects */
+.ml { padding: 60px 0; text-align: center; border-top: 1px solid var(--line); }
+.ml .intro-copy { margin: 16px auto 0; max-width: 700px; padding: 0 22px; }
+.ml-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; box-sizing: border-box; max-width: 1100px; margin: 48px auto 0; padding: 0 22px; text-align: left; }
+.ml-card { align-content: start; gap: 6px; }
+div.ml-card:hover { border-color: var(--line); translate: none; }
+div.ml-card .ml-go { color: var(--grey); }
+.ml-go { font-size: 11px; color: var(--hot-ink); margin-top: 6px; }
+@media (max-width: 900px) { .ml-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .ml-grid { grid-template-columns: 1fr; width: 100%; max-width: 420px; box-sizing: border-box; } }
 .more-work { padding: 60px 0 0; }
 .more-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; max-width: 1240px; margin: 48px auto 0; padding: 0 22px; }
 .more-card { display: grid; gap: 6px; align-content: start; text-decoration: none !important; }
