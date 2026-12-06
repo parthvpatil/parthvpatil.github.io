@@ -96,7 +96,7 @@ const units = [
         <img class="hero-real" src="/studio/lecture-2400.webp" srcset="/studio/lecture-1400.webp 1400w, /studio/lecture-2400.webp 2400w" sizes="100vw" width="2400" height="1197"
           alt="Parth teaching a full lecture hall at IIT Bombay" decoding="async" />
         <span class="halo-ring" aria-hidden="true"></span>
-        <figcaption class="mono"><span class="rec" aria-hidden="true"></span>Teaching at IIT Bombay · hover to see the real photo</figcaption>
+        <figcaption class="mono"><span class="rec" aria-hidden="true"></span><span>Teaching at IIT Bombay · <span class="cap-hover">hover</span><span class="cap-touch">tap</span> to see the real photo</span></figcaption>
       </figure>
     </section>
 
@@ -379,6 +379,17 @@ em { font-style: normal; color: var(--hot-ink); }
 /* Name hero */
 .hero .hello.name { font-size: clamp(56px, 7.6vw, 128px); letter-spacing: -0.03em; line-height: .98; white-space: nowrap; }
 .hero-copy { max-width: 980px; }
+@media (max-width: 734px) {
+  .hero-top { grid-template-columns: minmax(0, 1fr); }
+  .hero-copy { min-width: 0; }
+  .hero .hello.name { font-size: clamp(40px, 12.5vw, 64px); white-space: normal; text-wrap: balance; }
+  .hero-sub { font-size: 16px; line-height: 1.4; }
+  .ctas { flex-wrap: wrap; gap: 12px 20px; }
+  .ctas .more { font-size: 15px; }
+}
+html, body { overflow-x: clip; }
+.cap-touch { display: none; }
+@media (hover: none) { .cap-hover { display: none; } .cap-touch { display: inline; } }
 .vig-read, .hud { display: none !important; }
 .case-link { margin: 2.4vh 0 0; }
 .pill-ghost { background: #fff; color: var(--ink) !important; border: 1px solid var(--ink); padding: 9px 18px; font-size: 15px; }
@@ -407,7 +418,7 @@ em { font-style: normal; color: var(--hot-ink); }
 .oss-k { font-size: 10px; color: var(--grey); text-transform: uppercase; } .oss-n { font: 600 19px/1.2 var(--display); } .oss-d { font-size: 14px; color: var(--grey); }
 @media (max-width: 1100px) { .sheets { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 680px; } }
 @media (max-width: 900px) { .oss { grid-template-columns: 1fr; max-width: 420px; } }
-@media (max-width: 560px) { .sheets { grid-template-columns: 1fr; max-width: 340px; } }
+@media (max-width: 560px) { .sheets { grid-template-columns: 1fr; width: 100%; max-width: 400px; padding: 0 30px; box-sizing: border-box; } }
 .reports { list-style: none; max-width: 1100px; margin: 44px auto 0; padding: 0 22px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
 .reports li { border-top: 1px solid var(--line); }
 .reports a { display: grid; gap: 2px; padding: 10px 0; text-decoration: none !important; }
