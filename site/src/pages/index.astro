@@ -4,7 +4,7 @@
 // as a 2D cutout that floats, is scanned into a live 3D model, and then runs its test on a real rig:
 // the B1 clears obstacle blocks, Matsya dives into a tank and swims through a gate, Vahan picks up a
 // rack and carries it to the drop zone, and the Vulcan-style arm stows three items into a fabric pod.
-import { site, projects, papers, reports, amazon, openSource } from '../data/site';
+import { site, projects, papers, reports, amazon, openSource, ml } from '../data/site';
 import { work } from '../data/work';
 import { writing } from '../data/writing';
 const p = Object.fromEntries(projects.map((x) => [x.id, x]));
@@ -37,7 +37,7 @@ const vigs = [
 ];
 // feature section id -> project page slug
 const slugOf: Record<string, string> = { matsya: 'auv', b1: 'legged', vahan: 'vahan', vulcan: 'vulcan' };
-const more = work.filter((w) => !w.featured);
+const more = work.filter((w) => !w.featured && !['anomaly', 'gradcam'].includes(w.slug));
 const units = [
   { id: 'matsya', tr: 'TR-01', name: 'Matsya', kind: 'AUV', img: '/studio/matsya-hd.webp', w: 1800, h: 1017 },
   { id: 'b1', tr: 'TR-02', name: 'Unitree B1', kind: 'Quadruped', img: '/studio/b1.webp', w: 1600, h: 1136 },
@@ -142,6 +142,15 @@ const units = [
         </div>
       </section>
     ))}
+
+    <section class="ml" id="ml">
+      <p class="kicker mono">Machine learning</p>
+      <h2 class="section-head">And the models <em>behind them.</em></h2>
+      <p class="intro-copy">Learned policies, model recommendation, LLM reasoning and vision, from coursework to my Purdue MS.</p>
+      <div class="ml-grid">
+        {ml.map((x) => <a class="oss-card ml-card" href={x.href}><span class="oss-k mono">{x.k}</span><span class="oss-n">{x.t}</span><span class="oss-d">{x.d}</span><span class="ml-go mono">Read more <Fragment set:html={chev} /></span></a>)}
+      </div>
+    </section>
 
     <section class="now" id="amazon">
       <p class="kicker mono">Amazon Robotics · Manufacturing test</p>
@@ -442,6 +451,13 @@ html, body { overflow-x: clip; }
 @media (max-width: 900px) { .shelves { grid-template-columns: 1fr; } }
 
 /* Earlier projects */
+.ml { padding: 60px 0; text-align: center; border-top: 1px solid var(--line); }
+.ml .intro-copy { margin: 16px auto 0; max-width: 700px; padding: 0 22px; }
+.ml-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; box-sizing: border-box; max-width: 1100px; margin: 48px auto 0; padding: 0 22px; text-align: left; }
+.ml-card { align-content: start; gap: 6px; }
+.ml-go { font-size: 11px; color: var(--hot-ink); margin-top: 6px; }
+@media (max-width: 900px) { .ml-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .ml-grid { grid-template-columns: 1fr; width: 100%; max-width: 420px; box-sizing: border-box; } }
 .more-work { padding: 60px 0 0; }
 .more-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; max-width: 1240px; margin: 48px auto 0; padding: 0 22px; }
 .more-card { display: grid; gap: 6px; align-content: start; text-decoration: none !important; }
