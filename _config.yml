@@ -42,3 +42,6 @@ sass:
 
 pulgins:
   'jekyll-watch'
+
+# The new Astro site and build tooling are not part of the Jekyll build
+exclude: [site, _classic, .github, .devcontainer, node_modules, vendor, Gemfile, Gemfile.lock, README.md, CONTRIBUTING.md, LICENSE.md]

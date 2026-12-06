@@ -1,0 +1,449 @@
+---
+// Concept F, "Studio" (white test bench). Clean white page with a faint bench grid, registration
+// marks and mono instrument labels. Hero: an HD version of Parth's lecture photo. Each project starts
+// as a 2D cutout that floats, is scanned into a live 3D model, and then runs its test on a real rig:
+// the B1 clears obstacle blocks, Matsya dives into a tank and swims through a gate, Vahan picks up a
+// rack and carries it to the drop zone, and the Vulcan-style arm stows three items into a fabric pod.
+import { site, projects, papers, reports, amazon, openSource } from '../data/site';
+import { work } from '../data/work';
+import { writing } from '../data/writing';
+const p = Object.fromEntries(projects.map((x) => [x.id, x]));
+const title = `${site.name} | ${site.role}`;
+const chev = '<svg class="chev" viewBox="0 0 8 12" width="7" height="11" aria-hidden="true"><path d="M1.5 1.5 6 6l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+type F = { id: 'b1' | 'matsya' | 'vahan' | 'vulcan'; tr: string; kicker: string; head: string; still: string; w: number; h: number; alt: string;
+  c1: [string, string]; c2: [string, string]; stats: [string, string][] };
+const features: F[] = [
+  { id: 'b1', tr: 'TR-02', kicker: 'Legged robots', head: 'Beyond <em>locomotion.</em>', still: '/studio/b1-stage', w: 3200, h: 2200,
+    alt: 'Unitree B1 quadruped, rendered from its official meshes',
+    c1: ['Walks first.', 'A trot policy trained in simulation, thousands of B1s learning in parallel in Isaac Gym.'],
+    c2: ['Then reaches.', p.dog.short], stats: [['3', 'obstacles cleared'], ['12', 'joints under one policy']] },
+  { id: 'matsya', tr: 'TR-01', kicker: 'Underwater', head: 'It knows where <em>it is.</em>', still: '/studio/matsya-stage', w: 2800, h: 1800,
+    alt: 'Matsya autonomous underwater vehicle, 3D model',
+    c1: ['Software lead, AUV-IITB.', 'Mission planning, control and vision for a vehicle built for naval-style missions.'],
+    c2: ['Sensor fusion.', 'An EKF over the DVL, IMU and depth sensor cut pose drift by 90%.'], stats: [['90%', 'less pose drift'], ['8', 'ducted thrusters']] },
+  { id: 'vahan', tr: 'TR-03', kicker: 'Warehouse swarm', head: 'Lifts the shelf.<br /><em>Brings it to you.</em>', still: '/studio/vahan-stage', w: 2800, h: 1800,
+    alt: 'Vahan goods-to-person robot, 3D model',
+    c1: ['Drives under, lifts, delivers.', 'Robots slide under 500 kg racks, lift them 60 mm and bring them to pickers.'],
+    c2: ['Never collides.', 'D* planning with node reservation keeps every path in the swarm clear.'], stats: [['500 kg', 'racks carried'], ['0', 'collisions']] },
+  { id: 'vulcan', tr: 'TR-04', kicker: 'Now at Amazon Robotics', head: 'Testing robots that <em>can feel.</em>', still: '/studio/vulcan-stage', w: 3200, h: 2200,
+    alt: 'A stow robot arm with a two-paddle end-of-arm tool, modelled on what Amazon has shown of Vulcan',
+    c1: ['Stows by touch.', 'Vulcan reads contact force in its end-of-arm tool, so it can push past the elastic bands and make room in a fabric bin.'],
+    c2: ['I test that hand.', 'End-of-line test software for Vulcan end-of-arm tooling, from the PLC to Python, so every unit ships proven.'],
+    stats: [['~75%', 'of warehouse items it can stow'], ['Touch', 'force feedback in the hand']] },
+];
+const vigs = [
+  { id: 'matsya', label: 'Matsya AUV', href: '#matsya' }, { id: 'b1', label: 'Unitree B1', href: '#b1' },
+  { id: 'vahan', label: 'Vahan AGV', href: '#vahan' }, { id: 'vulcan', label: 'Vulcan', href: '#vulcan' },
+];
+// feature section id -> project page slug
+const slugOf: Record<string, string> = { matsya: 'auv', b1: 'legged', vahan: 'vahan', vulcan: 'vulcan' };
+const more = work.filter((w) => !w.featured);
+const units = [
+  { id: 'matsya', tr: 'TR-01', name: 'Matsya', kind: 'AUV', img: '/studio/matsya-hd.webp', w: 1800, h: 1017 },
+  { id: 'b1', tr: 'TR-02', name: 'Unitree B1', kind: 'Quadruped', img: '/studio/b1.webp', w: 1600, h: 1136 },
+  { id: 'vahan', tr: 'TR-03', name: 'Vahan', kind: 'AGV swarm', img: '/studio/vahan-hd.webp', w: 1800, h: 1325 },
+  { id: 'vulcan', tr: 'TR-04', name: 'Vulcan stow', kind: 'Stow arm', img: '/studio/vulcan-stage-1400.webp', w: 1400, h: 962 },
+];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={site.description} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={site.description} />
+  <meta property="og:image" content={new URL('/studio/og.jpg', site.url).href} />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preload" href="/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin />
+</head>
+<body>
+  <div class="bench" aria-hidden="true"></div>
+  <div class="ruler" data-ruler aria-hidden="true"><b class="mono">Y 00000</b></div>
+  <div class="crosshair" data-crosshair aria-hidden="true"><b class="mono"></b></div>
+  <a class="skip" href="#main">Skip to content</a>
+  <nav class="localnav" aria-label="Page">
+    <div class="ln-wrap">
+      <a class="ln-title" href="#top">Parth Patil<span class="ln-dot" aria-hidden="true"></span></a>
+      <div class="ln-links">
+        <a href="#units">Work</a><a href="#vulcan">Now</a><a href="#papers">Papers</a><a href="#writing">Writing</a>
+        <a class="ln-classic" href={site.classic}>What I can do</a>
+        <a class="pill pill-sm" href={`mailto:${site.email}`}>Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <section class="hero" id="top" data-pin="hero">
+      <div class="hero-top">
+        <div class="vigs" aria-label="Robots under test, live">
+          {vigs.slice(0, 2).map((v) => <a class="vig" href={v.href} data-vig={v.id}><span class="vig-view" aria-hidden="true"></span><span class="vig-k mono"><i class="dot" aria-hidden="true"></i>{v.label}</span><span class="vig-read mono" aria-hidden="true"></span></a>)}
+        </div>
+        <header class="hero-copy">
+          <h1 class="hello name">Parth <em>Vinod</em> Patil</h1>
+          <p class="hero-sub">Robotics engineer at Amazon Robotics. I have built robots that swim, walk, drive and pick, and now the software that ships them.</p>
+          <p class="ctas"><a class="pill" href="#units">See my work</a><a class="more" href={site.classic}>What I can do <Fragment set:html={chev} /></a><a class="more" href={site.classic + 'cv-software'}>Resume <Fragment set:html={chev} /></a></p>
+        </header>
+        <div class="vigs">
+          {vigs.slice(2).map((v) => <a class="vig" href={v.href} data-vig={v.id}><span class="vig-view" aria-hidden="true"></span><span class="vig-k mono"><i class="dot" aria-hidden="true"></i>{v.label}</span><span class="vig-read mono" aria-hidden="true"></span></a>)}
+        </div>
+        <canvas class="vig-canvas" data-vig-canvas aria-hidden="true"></canvas>
+      </div>
+      <figure class="hero-stage" data-halo>
+        <canvas data-fx="hero-3d" aria-hidden="true"></canvas>
+        <img class="hero-real" src="/studio/lecture-2400.webp" srcset="/studio/lecture-1400.webp 1400w, /studio/lecture-2400.webp 2400w" sizes="100vw" width="2400" height="1197"
+          alt="Parth teaching a full lecture hall at IIT Bombay" decoding="async" />
+        <span class="halo-ring" aria-hidden="true"></span>
+        <figcaption class="mono"><span class="rec" aria-hidden="true"></span>Teaching at IIT Bombay · hover to see the real photo</figcaption>
+      </figure>
+    </section>
+
+    <section class="units" id="units">
+      <p class="kicker mono">Selected work</p>
+      <h2 class="section-head">Four robots. <em>Seven years.</em></h2>
+      <div class="unit-row">
+        {units.map((u, i) => (
+          <a class="unit marks" href={`/work/${slugOf[u.id]}/`} style={`--d:${i * 0.7}s`}>
+            <span class="unit-k mono">{u.kind}</span>
+            <img src={u.img} alt={u.name} width={u.w} height={u.h} loading="lazy" decoding="async" />
+            <span class="unit-n">{u.name}</span>
+            <span class="unit-s mono">Read the story <Fragment set:html={chev} /></span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="intro">
+      <h2 class="mega">Built to move.<br /><em>Made to work.</em></h2>
+      <p class="intro-copy">Seven years of robots that swim, walk, drive and pick, from student competitions to warehouses to Amazon. Scroll to see each one run.</p>
+    </section>
+
+    {features.map((f) => (
+      <section class={`feature f-${f.id}`} id={f.id} data-pin={f.id} aria-labelledby={`${f.id}-h`}>
+        <div class="sticky">
+          <p class="kicker mono">{f.kicker}</p>
+          <h2 class="mega" id={`${f.id}-h`} data-fx={`${f.id}-head`} set:html={f.head} />
+          <div class="frame marks" style={`aspect-ratio: ${f.w} / ${f.h}`}>
+            <img class="still" data-fx={`${f.id}-still`} src={`${f.still}.webp`} srcset={`${f.still}-1400.webp 1400w, ${f.still}.webp ${f.w}w`} sizes="(max-width: 734px) 92vw, 1160px" alt={f.alt} width={f.w} height={f.h} loading="lazy" decoding="async" />
+            <canvas class="live" data-fx={`${f.id}-live`} aria-hidden="true"></canvas>
+            <span class="scanline" data-fx={`${f.id}-line`} aria-hidden="true"></span>
+          </div>
+          <p class="hud mono" data-fx={`${f.id}-hud`} aria-hidden="true"><b class="verdict" data-state="run">READY</b><span class="hud-vals"></span></p>
+          <div class="below">
+            <div class="callouts">
+              <p class="callout" data-fx={`${f.id}-c1`}><b>{f.c1[0]}</b> {f.c1[1]}</p>
+              <p class="callout" data-fx={`${f.id}-c2`}><b>{f.c2[0]}</b> {f.c2[1]}</p>
+            </div>
+            <div class="stats" data-fx={`${f.id}-stats`}>{f.stats.map(([v, l]) => <div><span class="stat">{v}</span><span class="stat-l mono">{l}</span></div>)}</div>
+          </div>
+          <p class="case-link"><a class="pill pill-ghost" href={`/work/${slugOf[f.id]}/`}>Read the full story <Fragment set:html={chev} /></a></p>
+        </div>
+      </section>
+    ))}
+
+    <section class="now" id="amazon">
+      <p class="kicker mono">Amazon Robotics · Manufacturing test</p>
+      <h2 class="mega">The tests behind <em>the robots.</em></h2>
+      <p class="intro-copy">{amazon.body}</p>
+      <dl class="facts">{amazon.facts.map(([k, v]) => <div><dt class="mono">{k}</dt><dd>{v}</dd></div>)}</dl>
+      <p class="sources">{amazon.sources.map((s) => <a href={s.href}>{s.label} <Fragment set:html={chev} /></a>)}</p>
+    </section>
+
+    <section class="papers" id="papers">
+      <p class="kicker mono">Research</p>
+      <h2 class="section-head">Papers I <em>wrote.</em></h2>
+      <div class="sheets">
+        {papers.map((x, i) => (
+          <a class="sheet" href={x.href} style={`--r:${[-2.2, 1.4, -0.8, 2][i % 4]}deg`}>
+            <span class="sheet-venue mono">{x.venue}</span>
+            <span class="sheet-t">{x.title}</span>
+            <span class="sheet-a">{x.authors}</span>
+            <span class="sheet-abs" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="short"></i></span>
+            <span class="sheet-cols" aria-hidden="true"><span><i></i><i></i><i></i><i></i><i></i><i class="short"></i></span><span><i class="fig"></i><i></i><i></i><i class="short"></i></span></span>
+            <span class="sheet-go mono">Read on Google Scholar <Fragment set:html={chev} /></span>
+          </a>
+        ))}
+      </div>
+      <ul class="reports">
+        {reports.map((x) => <li><a href={x.href}><span class="rep-k mono">{x.venue}</span><span class="rep-t">{x.title}</span></a></li>)}
+      </ul>
+      <div class="oss">
+        {openSource.map((x) => <a class="oss-card" href={x.href}><span class="oss-k mono">Open source</span><span class="oss-n">{x.name}</span><span class="oss-d">{x.note}</span></a>)}
+      </div>
+    </section>
+
+    <section class="writing" id="writing">
+      <p class="kicker mono">Writing</p>
+      <h2 class="section-head">Blogs and <em>tutorials.</em></h2>
+      <div class="shelves">
+        {writing.map((g) => (
+          <div class="shelf">
+            <a class="shelf-head" href={g.href}><span class="shelf-n">{g.title}</span><span class="shelf-c mono">{g.posts.length} posts <Fragment set:html={chev} /></span></a>
+            <p class="shelf-d">{g.blurb}</p>
+            <ol class="posts">{g.posts.map((q) => <li><a href={q.href}><span class="post-t">{q.title}</span><span class="post-d">{q.desc}</span></a></li>)}</ol>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="more-work" id="more">
+      <p class="kicker mono">Earlier projects</p>
+      <h2 class="section-head">More things <em>I built.</em></h2>
+      <div class="more-grid">
+        {more.map((w) => (
+          <a class="more-card" href={`/work/${w.slug}/`}>
+            <span class="more-img"><img src={w.cover.src} alt={w.cover.alt} loading="lazy" decoding="async" /></span>
+            <span class="more-k mono">{w.kicker} · {w.years}</span>
+            <span class="more-t">{w.title}</span>
+            <span class="more-s">{w.summary}</span>
+          </a>
+        ))}
+      </div>
+      <footer class="foot">
+      <p><a href={`mailto:${site.email}`}>{site.email}</a> · <a href={site.github}>GitHub</a> · <a href={site.linkedin}>LinkedIn</a> · <a href={site.scholar}>Google Scholar</a> · <a href={site.classic}>What I can do</a></p>
+      <p class="fine">Built by Kiro, an AI agent, from Parth's direction. Hero: a 3D rebuild of Parth's lecture at IIT Bombay with anonymous figures. Matsya and Vahan modelled in Blender from team photos and CAD. B1 meshes: Unitree Robotics (BSD-3). Type: Inter and JetBrains Mono (OFL), or your system's SF Pro.</p>
+      </footer>
+    </section>
+
+  </main>
+
+  <script>import '../studio/page';</script>
+</body>
+</html>
+
+<style is:global>
+@font-face { font-family: 'Inter'; src: url('/fonts/InterVariable-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; } /* Latin subset, 100 KB */
+@font-face { font-family: 'JetBrains Mono'; src: url('/fonts/JetBrainsMono-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+:root {
+  --ink: #1d1d1f; --grey: #6e6e73; --grey2: #86868b; --line: #d9d9de; --hot: #ff5f00; --hot-ink: #c2410c; --pass: #15803d;
+  --display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Helvetica Neue', Arial, sans-serif;
+  --text: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ease: cubic-bezier(.25, .1, .25, 1);
+}
+* { box-sizing: border-box; }
+/* One screen per section: the page snaps to each, and each section plays its animation on arrival. */
+html { scroll-behavior: smooth; scroll-snap-type: y mandatory; scroll-padding-top: 52px; }
+main > section { scroll-snap-align: start; scroll-snap-stop: always; min-height: calc(100vh - 52px); position: relative; }
+main > section:not(.feature):not(.hero) { display: flex; flex-direction: column; justify-content: center; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 17px/1.47 var(--text); letter-spacing: -0.374px; -webkit-font-smoothing: antialiased; }
+a { color: var(--ink); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: text-decoration-color .2s var(--ease); }
+a:hover { text-decoration-color: var(--hot); }
+:focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; border-radius: 4px; }
+.skip { position: absolute; left: -999px; } .skip:focus { left: 12px; top: 12px; z-index: 99; background: #fff; padding: 8px 12px; }
+img { display: block; max-width: 100%; height: auto; }
+.mono { font-family: var(--mono); font-weight: 500; letter-spacing: 0; }
+em { font-style: normal; color: var(--hot-ink); }
+.chev { display: inline-block; vertical-align: -1px; margin-left: 2px; }
+
+/* Bench: a faint 24 px grid with 120 px major lines, fading toward the edges. */
+.bench { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(rgba(0,0,0,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.045) 1px, transparent 1px),
+    linear-gradient(rgba(0,0,0,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.025) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px; background-position: -1px -1px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 30%, transparent 85%); mask-image: radial-gradient(ellipse at 50% 40%, #000 30%, transparent 85%); }
+/* Ruler: ticks every 8 px, longer every 40 px, scrolling with the page. */
+.ruler { position: fixed; left: 0; top: 52px; bottom: 0; width: 14px; z-index: 5; pointer-events: none; border-right: 1px solid var(--line); background: rgba(255,255,255,.7);
+  background-image: linear-gradient(var(--grey2) 1px, transparent 1px), linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 9px 40px, 5px 8px; background-repeat: repeat-y; background-position: right 0 top var(--y, 0), right 0 top var(--y, 0); }
+.ruler b { position: absolute; left: 18px; bottom: 14px; font-size: 10px; color: var(--grey2); writing-mode: vertical-rl; transform: rotate(180deg); }
+/* Crosshair: thin lines through the pointer with a coordinate readout. */
+.crosshair { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .3s var(--ease);
+  background: linear-gradient(rgba(255,95,0,.28), rgba(255,95,0,.28)) var(--x, -10px) 0 / 1px 100% no-repeat, linear-gradient(90deg, rgba(255,95,0,.28), rgba(255,95,0,.28)) 0 var(--y, -10px) / 100% 1px no-repeat; }
+.crosshair b { position: absolute; left: calc(var(--x, 0px) + 10px); top: calc(var(--y, 0px) + 10px); font-size: 10px; color: var(--hot-ink); background: rgba(255,255,255,.85); padding: 2px 5px; border-radius: 3px; white-space: pre; }
+@media (max-width: 734px) { .ruler, .crosshair { display: none; } }
+
+/* Registration marks on the four corners of a framed element. */
+.marks { --m: 14px; --mc: var(--ink);
+  background-image: linear-gradient(var(--mc), var(--mc)), linear-gradient(var(--mc), var(--mc)), linear-gradient(var(--mc), var(--mc)), linear-gradient(var(--mc), var(--mc)),
+    linear-gradient(var(--mc), var(--mc)), linear-gradient(var(--mc), var(--mc)), linear-gradient(var(--mc), var(--mc)), linear-gradient(var(--mc), var(--mc));
+  background-size: var(--m) 1px, 1px var(--m), var(--m) 1px, 1px var(--m), var(--m) 1px, 1px var(--m), var(--m) 1px, 1px var(--m);
+  background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%; background-repeat: no-repeat; }
+
+/* Local nav */
+.localnav { position: sticky; top: 0; z-index: 20; height: 52px; background: rgba(255,255,255,.78); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--line); }
+.ln-wrap { max-width: 1024px; margin: 0 auto; height: 100%; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; }
+.ln-title { font: 600 21px/1 var(--display); letter-spacing: .231px; display: flex; align-items: center; gap: 8px; }
+.ln-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--hot); box-shadow: 0 0 0 3px rgba(255,95,0,.2); animation: beat 2.4s var(--ease) infinite; }
+@keyframes beat { 50% { box-shadow: 0 0 0 6px rgba(255,95,0,0); } }
+.ln-links { display: flex; align-items: center; gap: 24px; font-size: 12px; letter-spacing: -0.12px; }
+.ln-links a { opacity: .85; } .ln-links a:hover { opacity: 1; }
+.ln-links .ln-classic { color: var(--grey); }
+.pill { display: inline-block; background: var(--ink); color: #fff !important; border-radius: 980px; padding: 11px 22px; font-size: 17px; line-height: 1.18; text-decoration: none !important; transition: box-shadow .3s var(--ease), transform .3s var(--ease); }
+.pill:hover { box-shadow: 0 0 0 4px rgba(255,95,0,.35); transform: translateY(-1px); }
+.pill-sm { padding: 5px 12px; font-size: 12px; }
+@media (max-width: 734px) { .ln-links a:not(.pill) { display: none; } }
+
+/* Type scale */
+.eyebrow { font: 600 28px/1.14 var(--display); letter-spacing: .196px; margin: 0; }
+.hello { font: 700 88px/1.04 var(--display); letter-spacing: -1.6px; margin: 4px 0 0; }
+.section-head { font: 600 48px/1.08 var(--display); letter-spacing: -0.144px; margin: 0 auto; max-width: 980px; padding: 0 22px; text-align: center; }
+.mega { font: 600 88px/1.04 var(--display); letter-spacing: -1.3px; margin: 0; text-align: center; max-width: 1100px; padding: 0 22px; }
+.kicker { font-size: 12px; text-transform: uppercase; color: var(--grey); text-align: center; margin: 0 0 10px; }
+.intro-copy { font: 600 21px/1.38 var(--display); letter-spacing: .231px; max-width: 690px; margin: 24px auto 0; text-align: center; }
+.callout { font: 600 22px/1.25 var(--display); letter-spacing: .2px; color: var(--grey); margin: 0; max-width: 340px; }
+.callout b { color: var(--ink); font-weight: 600; }
+.stat { display: block; font: 700 64px/1 var(--display); letter-spacing: -1px; }
+.stat-l { display: block; font-size: 11px; text-transform: uppercase; color: var(--grey); margin-top: 8px; }
+@media (max-width: 1068px) { .hello { font-size: 64px; } .mega { font-size: 64px; } .stat { font-size: 52px; } }
+@media (max-width: 734px) { .eyebrow { font-size: 21px; } .hello { font-size: 48px; } .mega { font-size: 40px; letter-spacing: -0.5px; } .section-head { font-size: 32px; } .callout { font-size: 18px; } .stat { font-size: 40px; } .intro-copy { font-size: 19px; } }
+
+/* Pinned sections */
+[data-pin] { position: relative; }
+.sticky { position: sticky; top: 52px; height: calc(100vh - 52px); overflow: hidden; }
+
+/* Hero: headline flanked by four live robot scenes, over a 3D rebuild of the lecture whose edges
+   fade into the page. A halo at the pointer reveals the real photo underneath. */
+.hero { height: calc(100vh - 52px); display: flex; flex-direction: column; overflow: hidden; }
+.hero-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; padding: 4vh 32px 0; position: relative; z-index: 3; }
+.hero-copy { text-align: center; max-width: 660px; }
+.hero .hello { font-size: clamp(48px, 5.4vw, 88px); white-space: nowrap; }
+.hero-sub { font: 400 19px/1.3 var(--text); margin: 14px auto 0; max-width: 600px; }
+.ctas { margin: 20px 0 0; display: flex; gap: 22px; justify-content: center; align-items: center; }
+.more { font-size: 17px; }
+.vigs { display: flex; gap: 14px; justify-content: center; }
+.vig { display: flex; flex-direction: column; align-items: center; gap: 2px; width: clamp(118px, 10.5vw, 190px); text-decoration: none !important; }
+.vig-view { display: block; width: 100%; aspect-ratio: 6 / 5; }
+.vig-k { font-size: 10px; text-transform: uppercase; color: var(--grey); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.vig-read { font-size: 10px; color: var(--hot-ink); min-height: 1.3em; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pass); box-shadow: 0 0 0 3px rgba(21,128,61,.15); }
+.vig:hover .vig-k { color: var(--ink); }
+.vig-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+@media (max-width: 1100px) { .vigs, .vig-canvas { display: none; } .hero-top { grid-template-columns: 1fr; } }
+.hero-stage { --hx: 32%; --hy: 45%; --hr: 0px; position: relative; flex: 1; margin: 1.5vh 0 0; min-height: 0;
+  --edge: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 14%, #000 80%, transparent); }
+.hero-stage canvas, .hero-real { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  -webkit-mask-image: var(--edge); mask-image: var(--edge); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.hero-real { object-fit: cover; object-position: 50% 50%; pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle var(--hr) at var(--hx) var(--hy), #000 78%, transparent 100%), var(--edge);
+  mask-image: radial-gradient(circle var(--hr) at var(--hx) var(--hy), #000 78%, transparent 100%), var(--edge); }
+.halo-ring { position: absolute; left: var(--hx); top: var(--hy); width: calc(var(--hr) * 2); height: calc(var(--hr) * 2); translate: -50% -50%; border-radius: 50%;
+  border: 1px solid rgba(255,95,0,.75); box-shadow: 0 0 0 1px rgba(255,255,255,.6) inset; pointer-events: none; opacity: min(1, calc(var(--hr) / 40px)); }
+.halo-ring b { position: absolute; left: 50%; top: -18px; translate: -50% 0; font-size: 10px; color: var(--hot-ink); background: rgba(255,255,255,.85); padding: 1px 5px; border-radius: 3px; }
+.hero-stage figcaption { position: absolute; left: 50%; translate: -50% 0; bottom: 3vh; font-size: 11px; color: var(--grey); display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+.rec { width: 7px; height: 7px; border-radius: 50%; background: #ff3b30; animation: beat 1.6s var(--ease) infinite; }
+@media (max-width: 734px) { .hero-top { padding: 3vh 22px 0; } .hero-stage figcaption { font-size: 9px; } }
+
+/* Units under test: cutouts that idle-float, in framed bays */
+.units { padding: 60px 0; }
+.unit-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; max-width: 1240px; margin: 56px auto 0; padding: 0 22px; }
+.unit { position: relative; display: flex; flex-direction: column; align-items: center; padding: 22px 18px 20px; text-decoration: none !important; border: 1px solid transparent; transition: border-color .3s var(--ease); }
+.unit:hover { border-color: var(--line); }
+.unit img { width: 100%; height: 200px; object-fit: contain; margin: 18px 0 14px; animation: idle 4.2s var(--ease) infinite alternate; animation-delay: calc(var(--d) * -1); }
+.unit:hover img { animation-duration: 1.6s; }
+@keyframes idle { from { transform: translateY(4px) rotate(-.6deg); } to { transform: translateY(-8px) rotate(.6deg); } }
+.unit-k, .unit-s { font-size: 11px; text-transform: uppercase; color: var(--grey); }
+.unit-n { font: 600 24px/1.2 var(--display); }
+.unit-s i { font-style: normal; color: var(--pass); }
+@media (max-width: 734px) { .unit-row { grid-template-columns: 1fr; } .unit img { height: 160px; } }
+.intro { padding: 60px 22px; align-items: center; }
+
+/* Features */
+.feature { height: calc(100vh - 52px); }
+.feature .sticky { height: 100%; position: relative; top: 0; }
+.feature .sticky { display: flex; flex-direction: column; align-items: center; padding-top: 4vh; }
+.feature .mega { font-size: clamp(40px, 6vw, 76px); }
+.frame { position: relative; width: min(1160px, 92vw); max-height: 48vh; margin-top: 1.5vh; --m: 18px; --mc: #b5b5bb; }
+.frame img, .frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.still { will-change: transform, mask-image; }
+.scanline { position: absolute; top: -10px; bottom: -10px; width: 1.5px; margin-left: -0.75px; background: var(--hot); box-shadow: 0 0 12px rgba(255,95,0,.5); opacity: 0; pointer-events: none; }
+.scanline::after { content: attr(data-pct); position: absolute; top: -8px; left: 8px; font: 500 10px/1 var(--mono); color: var(--hot-ink); white-space: nowrap; }
+.hud { margin: 1.4vh 0 0; font-size: 11px; color: var(--grey); display: flex; gap: 14px; align-items: center; opacity: 0; white-space: pre; }
+.verdict { font-weight: 500; color: #fff; background: var(--ink); border-radius: 4px; padding: 3px 7px; transition: background .3s var(--ease); }
+.verdict[data-state="pass"] { background: var(--pass); }
+/* Below the frame: the callouts take turns in one slot on the left, the stats sit on the right. */
+.below { width: min(1160px, 92vw); margin-top: 2vh; display: grid; grid-template-columns: minmax(0, 420px) auto; justify-content: space-between; align-items: end; gap: 24px; }
+.callouts { display: grid; } .callouts .callout { grid-area: 1 / 1; align-self: end; max-width: 420px; }
+.feature .callout, .feature .stats { opacity: 0; }
+.stats { display: flex; gap: 56px; text-align: right; }
+@media (max-width: 734px) { .below { grid-template-columns: 1fr; } .stats { gap: 28px; text-align: left; } .hud { font-size: 10px; gap: 8px; } }
+
+.now { padding: 60px 22px; text-align: center; display: flex; flex-direction: column; align-items: center; border-top: 1px solid var(--line); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0; width: 100%; max-width: 980px; margin: 64px auto 0; text-align: left; border-top: 1px solid var(--line); }
+.facts div { padding: 20px 20px 22px 0; border-bottom: 1px solid var(--line); }
+.facts dt { font-size: 11px; text-transform: uppercase; color: var(--grey); } .facts dd { margin: 8px 0 0; font: 600 24px/1.2 var(--display); }
+.sources { margin-top: 40px; display: flex; gap: 28px; justify-content: center; }
+
+.papers { padding: 60px 0 0; }
+.papers .foot { margin-top: auto; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; max-width: 980px; margin: 56px auto 0; padding: 0 22px; }
+.tile { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 26px; display: flex; flex-direction: column; gap: 10px; text-decoration: none !important; transition: transform .3s var(--ease), border-color .3s var(--ease); }
+.tile:hover { transform: translateY(-3px); border-color: var(--hot); }
+.tile-k { font-size: 11px; color: var(--grey); text-transform: uppercase; }
+.tile-t { font: 600 21px/1.24 var(--display); } .tile-a { font-size: 14px; color: var(--grey); }
+.foot { border-top: 1px solid var(--line); padding: 20px 22px 26px; margin-top: 48px; font-size: 12px; color: var(--grey); text-align: center; letter-spacing: -0.12px; background: #fff; }
+.foot .fine { margin-top: 8px; max-width: 760px; margin-inline: auto; }
+
+/* Name hero */
+.hero .hello.name { font-size: clamp(56px, 7.6vw, 128px); letter-spacing: -0.03em; line-height: .98; white-space: nowrap; }
+.hero-copy { max-width: 980px; }
+.vig-read, .hud { display: none !important; }
+.case-link { margin: 2.4vh 0 0; }
+.pill-ghost { background: #fff; color: var(--ink) !important; border: 1px solid var(--ink); padding: 9px 18px; font-size: 15px; }
+.pill-ghost:hover { background: var(--ink); color: #fff !important; }
+
+/* Papers as physical sheets */
+.sheets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 30px; max-width: 1240px; margin: 56px auto 0; padding: 0 22px; perspective: 1200px; }
+.sheet { position: relative; aspect-ratio: 8.5 / 11; background: #fbfaf6; border-radius: 3px; padding: 22px 20px 18px; display: flex; flex-direction: column; gap: 10px; text-decoration: none !important;
+  rotate: var(--r); box-shadow: 0 1px 0 #e7e4dc, 0 18px 40px -18px rgba(0,0,0,.35), 6px 6px 0 -1px #f2efe8, 6px 6px 0 0 #dedad0, 12px 12px 0 -1px #f2efe8, 12px 12px 0 0 #dedad0;
+  transition: rotate .45s var(--ease), translate .45s var(--ease), box-shadow .45s var(--ease); }
+.sheet:hover { rotate: 0deg; translate: 0 -10px; box-shadow: 0 1px 0 #e7e4dc, 0 30px 60px -22px rgba(0,0,0,.45), 4px 4px 0 -1px #f2efe8, 4px 4px 0 0 #dedad0; }
+.sheet-venue { align-self: flex-start; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--hot-ink); padding: 4px 8px; border-radius: 2px; }
+.sheet-t { font: 600 17px/1.2 Georgia, 'Times New Roman', serif; color: #1b1b1b; text-align: center; margin-top: 8px; text-wrap: balance; }
+.sheet-a { font: italic 13px/1.3 Georgia, serif; color: #555; text-align: center; }
+.sheet i { display: block; height: 5px; border-radius: 2px; background: #e2ded4; }
+.sheet i.short { width: 60%; }
+.sheet i.fig { height: 46px; background: repeating-linear-gradient(135deg, #ece8de 0 6px, #e2ded4 6px 12px); }
+.sheet-abs { display: grid; gap: 6px; padding: 10px 14px; border-top: 1px solid #e7e4dc; border-bottom: 1px solid #e7e4dc; }
+.sheet-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; }
+.sheet-cols span { display: grid; gap: 6px; align-content: start; }
+.sheet-go { font-size: 11px; color: var(--hot-ink); text-align: center; opacity: 0; translate: 0 6px; transition: opacity .3s var(--ease), translate .3s var(--ease); }
+.sheet:hover .sheet-go { opacity: 1; translate: 0 0; }
+.oss { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 1100px; margin: 56px auto 0; padding: 0 22px; }
+.oss-card { border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; background: #fff; display: grid; gap: 4px; text-decoration: none !important; transition: border-color .3s var(--ease), translate .3s var(--ease); }
+.oss-card:hover { border-color: var(--hot); translate: 0 -2px; }
+.oss-k { font-size: 10px; color: var(--grey); text-transform: uppercase; } .oss-n { font: 600 19px/1.2 var(--display); } .oss-d { font-size: 14px; color: var(--grey); }
+@media (max-width: 1100px) { .sheets { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 680px; } }
+@media (max-width: 900px) { .oss { grid-template-columns: 1fr; max-width: 420px; } }
+@media (max-width: 560px) { .sheets { grid-template-columns: 1fr; max-width: 340px; } }
+.reports { list-style: none; max-width: 1100px; margin: 44px auto 0; padding: 0 22px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+.reports li { border-top: 1px solid var(--line); }
+.reports a { display: grid; gap: 2px; padding: 10px 0; text-decoration: none !important; }
+.rep-k { font-size: 10px; color: var(--grey); text-transform: uppercase; } .rep-t { font: 600 15px/1.3 var(--display); }
+.reports a:hover .rep-t { color: var(--hot-ink); }
+@media (max-width: 734px) { .reports { grid-template-columns: 1fr; } }
+
+/* Writing */
+.writing { padding: 60px 0; }
+.shelves { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; max-width: 1100px; margin: 56px auto 0; padding: 0 22px; }
+.shelf { border-top: 2px solid var(--ink); padding-top: 18px; }
+.shelf-head { display: flex; justify-content: space-between; align-items: baseline; text-decoration: none !important; }
+.shelf-n { font: 600 28px/1.1 var(--display); } .shelf-c { font-size: 11px; color: var(--hot-ink); text-transform: uppercase; }
+.shelf-d { color: var(--grey); margin: 8px 0 14px; font-size: 15px; }
+.posts { list-style: none; margin: 0; padding: 0; counter-reset: p; }
+.posts li { counter-increment: p; border-top: 1px solid var(--line); }
+.posts a { display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; padding: 11px 0; text-decoration: none !important; }
+.posts a::before { content: counter(p, decimal-leading-zero); grid-row: span 2; font: 500 12px/1.6 var(--mono); color: var(--grey2); }
+.post-t { font: 600 16px/1.3 var(--display); transition: color .2s var(--ease); } .post-d { font-size: 13px; color: var(--grey); }
+.posts a:hover .post-t { color: var(--hot-ink); }
+@media (max-width: 900px) { .shelves { grid-template-columns: 1fr; } }
+
+/* Earlier projects */
+.more-work { padding: 60px 0 0; }
+.more-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; max-width: 1240px; margin: 48px auto 0; padding: 0 22px; }
+.more-card { display: grid; gap: 6px; align-content: start; text-decoration: none !important; }
+.more-img { display: block; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #f5f5f7; }
+.more-img img { width: 100%; height: 100%; object-fit: cover; transition: scale .5s var(--ease); }
+.more-card:hover .more-img img { scale: 1.05; }
+.more-k { font-size: 10px; color: var(--grey); text-transform: uppercase; margin-top: 6px; } .more-t { font: 600 19px/1.2 var(--display); } .more-s { font-size: 14px; color: var(--grey); }
+.more-work .foot { margin-top: 56px; }
+@media (max-width: 900px) { .more-grid { grid-template-columns: 1fr 1fr; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .feature .callout, .feature .stats, .hud { opacity: 1 !important; }
+  .unit img { animation: none; }
+}
+</style>
