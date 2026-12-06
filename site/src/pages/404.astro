@@ -1,24 +1,19 @@
 ---
-import Base from '../layouts/Base.astro';
-import Bar from '../components/Bar.astro';
+import { site } from '../data/site';
 ---
-<Base title="Not found">
-  <script is:inline>
-    // Old URLs (/project/vahan, /cv, resume PDFs) now live under /classic/. Forward them once.
-    (function () {
-      var p = location.pathname;
-      if (!/^\/(classic|work)(\/|$)/.test(p) && p !== '/') location.replace('/classic' + p + location.search + location.hash);
-    })();
-  </script>
-  <Bar />
-  <main id="main" class="nf wrap">
-    <h1>This part failed inspection.</h1>
-    <p class="muted">Nothing lives at this address. It may be on the classic site.</p>
-    <p class="actions"><a class="btn btn--pass" href="/">Back to the start</a> <a class="btn" href="/classic/">Open the classic site</a></p>
-  </main>
-</Base>
-<style>
-  .nf { min-height: 100svh; display: grid; align-content: center; gap: 1.5rem; }
-  h1 { font-size: var(--t-xl); max-width: 14ch; }
-  .actions { display: flex; flex-wrap: wrap; gap: .8rem; }
-</style>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Page not found | {site.name}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 400 18px/1.5 -apple-system, BlinkMacSystemFont, Inter, 'Helvetica Neue', Arial, sans-serif; color: #1d1d1f; background: #fff; text-align: center; }
+    h1 { font-size: clamp(40px, 7vw, 80px); letter-spacing: -0.03em; margin: 0; } em { font-style: normal; color: #c2410c; }
+    a { color: #1d1d1f; } p { color: #6e6e73; }
+  </style>
+</head>
+<body>
+  <main><h1>Nothing <em>here.</em></h1><p>That page does not exist. <a href="/">Back to the home page</a>.</p></main>
+</body>
+</html>

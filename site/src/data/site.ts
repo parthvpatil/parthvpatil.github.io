@@ -11,13 +11,6 @@ export const site = {
   scholar: 'https://scholar.google.com/scholar?q=%22Parth+Vinod+Patil%22',
 };
 
-export const talks = [
-  { src: '/media/icse-2025.webp', alt: 'Parth presenting at ICSE 2025 in Ottawa', caption: 'ICSE 2025, Ottawa' },
-  { src: '/media/defense-podium.webp', alt: "Parth at the podium during his Master's thesis defense at Purdue", caption: 'Thesis defense, Purdue, Dec 2025' },
-];
-
-export const heroBackdrop = { src: '/media/teaching-banner.webp', alt: 'Parth teaching a full lecture hall at IIT Bombay' };
-
 export type Scene = 'auv' | 'dog' | 'vahan' | 'vulcan';
 export const projects: {
   id: string; tr: string; scene: Scene; title: string; short: string; href: string;
@@ -49,9 +42,6 @@ export const projects: {
   },
 ];
 
-/** Two projects share each page. */
-export const pages = [['auv', 'dog'], ['vahan', 'vulcan']] as const;
-
 export const amazon = {
   heading: 'Testing robots that can feel',
   body:
@@ -74,8 +64,21 @@ export const openSource = [
   { name: 'beautilog', note: 'Minimal Python logger with readable color output', href: 'https://github.com/parth1811/beautilog' },
 ];
 
+/** Peer-reviewed papers, preprints and the MS thesis, newest first (from Google Scholar, 2026-12-06). */
 export const papers = [
-  { venue: 'ICSE 2025 · SERP4IoT', title: 'Recommending Pre-Trained Models for IoT Devices', authors: 'P. V. Patil, W. Jiang, H. Peng, et al.', href: 'https://scholar.google.com/scholar?q=%22Recommending%20Pre-Trained%20Models%20for%20IoT%20Devices%22' },
-  { venue: 'ICSE 2025 · NIER', title: 'Enabling Unit Proofing for Software Implementation Verification', authors: 'P. C. Amusuo, P. V. Patil, et al.', href: 'https://scholar.google.com/scholar?q=%22Enabling%20Unit%20Proofing%20for%20Software%20Implementation%20Verification%22' },
-  { venue: 'Purdue MS thesis · 2025', title: 'Cross-Sight: Recommending Pre-trained Models using Transformers', authors: 'P. V. Patil', href: 'https://scholar.google.com/scholar?q=%22Recommending%20Pre-trained%20Models%20using%20Transformers%22' },
+  { venue: "ICSE 2026 \u00b7 Research track", year: "2026", title: "Do Unit Proofs Work? An Empirical Study of Compositional Bounded Model Checking for Memory Safety Verification", authors: "P. C. Amusuo, O. Cochell, T. Le Lievre, P. V. Patil, A. Machiry, J. C. Davis", href: "https://arxiv.org/abs/2503.13762" },
+  { venue: "arXiv \u00b7 2026", year: "2026", title: "Model-Based Agentic Software Engineering", authors: "J. C. Davis, K. Kalu, H. Peng, P. V. Patil", href: "https://arxiv.org/abs/2608.25174" },
+  { venue: "arXiv \u00b7 2026", year: "2026", title: "Beyond Local Code Optimization: Multi-Agent Reasoning for Software System Optimization", authors: "H. Peng, P. V. Patil, A. Z. Qiu, G. K. Thiruvathukal, J. C. Davis", href: "https://arxiv.org/abs/2603.14703" },
+  { venue: "ICSE 2025 \u00b7 NIER", year: "2025", title: "A Unit Proofing Framework for Code-level Verification: A Research Agenda", authors: "P. C. Amusuo, P. V. Patil, O. Cochell, T. Le Lievre, J. C. Davis", href: "https://arxiv.org/abs/2410.14818" },
+  { venue: "ICSE 2025 \u00b7 NIER", year: "2025", title: "Recommending Pre-Trained Models for IoT Devices", authors: "P. V. Patil, W. Jiang, H. Peng, D. Lugo, K. G. Kalu, et al.", href: "https://scholar.google.com/scholar?q=%22Recommending+Pre-Trained+Models+for+IoT+Devices%22" },
+  { venue: "Purdue MS thesis \u00b7 2025", year: "2025", title: "Cross-Select: A Transformer Framework for Pre-trained Model Recommendation", authors: "P. V. Patil", href: "https://scholar.google.com/scholar?q=%22CROSS-SELECT:+A+Transformer+Framework+for+Pre-trained+Model+Recommendation%22" },
+  { venue: "arXiv \u00b7 2024", year: "2024", title: "Reimplementation of Learning to Reweight Examples for Robust Deep Learning", authors: "P. Patil, B. Boardley, J. Gardner, E. Loiselle, D. Parthipan", href: "https://arxiv.org/abs/2405.06859" },
+];
+
+/** Posters and team technical design reports. */
+export const reports = [
+  { venue: "ICSE 2025 \u00b7 Poster", year: "2025", title: "Poster: A Unit Proofing Framework for Code-level Verification", href: "https://scholar.google.com/scholar?q=%22Poster:+A+Unit+Proofing+Framework+for+Code-level+Verification%22" },
+  { venue: "RoboSub 2021 \u00b7 AUV-IITB", year: "2021", title: "Technical Design Report of Matsya 6A, Autonomous Underwater Vehicle", href: "https://scholar.google.com/scholar?q=%22Technical+Design+Report+of+Matsya+6A%22" },
+  { venue: "RoboSub 2019 \u00b7 AUV-IITB", year: "2019", title: "Technical Design Report of Matsya 5B and Matsya 4C, Autonomous Underwater Vehicles", href: "https://robonation.org/app/uploads/sites/4/2019/10/IITB_RS19_TDR-min.pdf" },
+  { venue: "RoboSub 2018 \u00b7 AUV-IITB", year: "2018", title: "Technical Design Report of Matsya 5A, Autonomous Underwater Vehicle", href: "https://scholar.google.com/scholar?q=%22Technical+Design+Report+of+Matsya+5A%22" },
 ];
